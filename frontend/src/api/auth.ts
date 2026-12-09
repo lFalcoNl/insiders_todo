@@ -38,3 +38,16 @@ export const resendCode = async (email: string): Promise<{ resendIn: number }> =
   const response = await api.post<{ resendIn: number }>('/auth/resend', { email });
   return response.data;
 };
+
+export const forgotPassword = async (email: string): Promise<{ resendIn: number }> => {
+  const response = await api.post<{ resendIn: number }>('/auth/forgot', { email });
+  return response.data;
+};
+
+export const resetPassword = async (data: {
+  email: string;
+  code: string;
+  password: string;
+}): Promise<void> => {
+  await api.post('/auth/reset', data);
+};
