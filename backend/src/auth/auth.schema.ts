@@ -11,10 +11,23 @@ export const registerSchema = z.object({
   email,
   password: z
     .string()
-    .min(8, 'Use at least 8 characters')
+    .min(12, 'Use at least 12 characters')
     .max(72, 'Use 72 characters or fewer')
-    .regex(/[A-Za-z]/, 'Include at least one letter')
-    .regex(/\d/, 'Include at least one number')
+    .refine((value) => Buffer.byteLength(value) <= 72, {
+      message: 'Password is too long'
+    })
+    .refine((value) => /\p{Lu}/u.test(value), {
+      message: 'Include an uppercase letter'
+    })
+    .refine((value) => /\p{Ll}/u.test(value), {
+      message: 'Include a lowercase letter'
+    })
+    .refine((value) => /\d/.test(value), {
+      message: 'Include a number'
+    })
+    .refine((value) => /[^\p{L}\p{N}\s]/u.test(value), {
+      message: 'Include a special character'
+    })
 });
 
 export const loginSchema = z.object({
