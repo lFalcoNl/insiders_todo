@@ -8,6 +8,7 @@ import { getErrorMessage } from '../api/errors';
 import { contentPress, liquidSpring } from '../motion';
 import { ChevronDownIcon, PencilIcon } from './Icons';
 import DeleteMenu from './DeleteMenu';
+import FieldMessage from './FieldMessage';
 import StatusMenu from './StatusMenu';
 
 type TaskItemProps = {
@@ -71,8 +72,8 @@ function TaskItem({ task, ref }: TaskItemProps) {
 
   const handleSave = () => {
     updateMutation.mutate({
-      title,
-      description: description.trim() ? description : null
+      title: title.trim(),
+      description: description.trim() ? description.trim() : null
     });
   };
 
@@ -111,12 +112,16 @@ function TaskItem({ task, ref }: TaskItemProps) {
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             maxLength={TITLE_MAX}
+            aria-invalid={!title.trim()}
+            aria-label='Title'
           />
+          <FieldMessage message={title.trim() ? null : 'Title cannot be empty'} />
           <textarea
             className='task-item__textarea'
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             maxLength={DESCRIPTION_MAX}
+            aria-label='Notes'
           />
           <div className='task-item__actions'>
             <motion.button {...contentPress} type='button' onClick={handleSave} disabled={updateMutation.isPending || !title.trim()}>

@@ -1,12 +1,23 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import axios from 'axios'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
 import './index.css'
 import App from './App.tsx'
+import ErrorBoundary from './components/ErrorBoundary.tsx'
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failureCount, error) => {
+        const isClientError = axios.isAxiosError(error) && error.response !== undefined && error.response.status < 500
+        return !isClientError && failureCount < 2
+      }
+    }
+  }
+})
 
 const setGlow = (glass: HTMLElement, x: number, y: number) => {
   glass.style.setProperty('--mx', `${x}px`)
@@ -64,7 +75,9 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <MotionConfig reducedMotion='user'>
-          <App />
+          <ErrorBoundary>
+            <App />
+          </ErrorBoundary>
         </MotionConfig>
       </BrowserRouter>
     </QueryClientProvider>
