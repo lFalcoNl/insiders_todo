@@ -14,9 +14,20 @@ const transporter = host
     })
   : null;
 
-export const sendVerificationCode = async (to: string, code: string): Promise<void> => {
+export type CodePurpose = 'verify' | 'reset';
+
+const SUBJECTS: Record<CodePurpose, string> = {
+  verify: 'Your verification code',
+  reset: 'Your password reset code'
+};
+
+export const sendCodeEmail = async (
+  to: string,
+  code: string,
+  purpose: CodePurpose
+): Promise<void> => {
   if (!transporter) {
-    console.log(`[mail] SMTP is not configured. Verification code for ${to}: ${code}`);
+    console.log(`[mail] SMTP is not configured. ${SUBJECTS[purpose]} for ${to}: ${code}`);
     return;
   }
 
@@ -24,9 +35,9 @@ export const sendVerificationCode = async (to: string, code: string): Promise<vo
     await transporter.sendMail({
       from: process.env.MAIL_FROM ?? 'Multitasker <no-reply@localhost>',
       to,
-      subject: 'Your Multitasker verification code',
-      text: `Your verification code is ${code}. It expires in 10 minutes.`,
-      html: `<p>Your verification code is</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${code}</p><p>It expires in 10 minutes.</p>`
+      subject: SUBJECTS[purpose],
+      text: `Your code is ${code}. It expires in 10 minutes.`,
+      html: `<p>Your code is</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${code}</p><p>It expires in 10 minutes.</p>`
     });
   } catch (error) {
     console.error(error);
