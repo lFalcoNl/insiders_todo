@@ -3,9 +3,9 @@ import { HttpError } from './error-handler';
 
 const host = process.env.SMTP_HOST;
 
-// Demo mode: no email is sent and the API returns the code to the client.
-// Only for demos and testing without access to an email service.
-export const DEMO_MAIL = process.env.MAIL_DEMO === 'true';
+// Demo mode (on by default): no email is sent and the API returns the code to the client.
+// Set MAIL_DEMO=false to send real emails.
+export const DEMO_MAIL = process.env.MAIL_DEMO !== 'false';
 const brevoKey = process.env.BREVO_API_KEY;
 
 const transporter = host
