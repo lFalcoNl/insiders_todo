@@ -1,9 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../api/auth';
-import { getErrorMessage } from '../api/errors';
+import { parseApiError } from '../api/errors';
 import ThemeToggle from '../components/ThemeToggle';
 import AuthForm from '../components/AuthForm';
+
+const NO_ERRORS: Record<string, string> = {};
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -13,8 +15,20 @@ function LoginPage() {
     onSuccess: (data) => {
       localStorage.setItem('token', data.token);
       navigate('/');
+    },
+    onError: (error, variables) => {
+      const apiError = parseApiError(error);
+
+      if (apiError.code === 'EMAIL_NOT_VERIFIED') {
+        navigate(`/verify?email=${encodeURIComponent(variables.email)}`, {
+          state: { resendIn: apiError.resendIn ?? 0, fromLogin: true }
+        });
+      }
     }
   });
+
+  const apiError = mutation.error ? parseApiError(mutation.error) : null;
+  const hasFieldErrors = apiError ? Object.keys(apiError.fieldErrors).length > 0 : false;
 
   return (
     <div className='auth-page'>
@@ -22,11 +36,13 @@ function LoginPage() {
         <ThemeToggle />
       </div>
       <AuthForm
+        mode='login'
         title='Welcome back'
         subtitle='Sign in to see your tasks.'
         submitText='Sign in'
         isPending={mutation.isPending}
-        error={mutation.error ? getErrorMessage(mutation.error) : null}
+        error={apiError && !hasFieldErrors ? apiError.message : null}
+        fieldErrors={apiError?.fieldErrors ?? NO_ERRORS}
         onSubmit={(email, password) => mutation.mutate({ email, password })}
       />
 

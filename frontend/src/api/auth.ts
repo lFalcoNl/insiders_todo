@@ -13,12 +13,28 @@ export type AuthResponse = {
   };
 };
 
-export const register = async (data: Credentials): Promise<AuthResponse> => {
-  const response = await api.post<AuthResponse>('/auth/register', data);
+export type RegisterResponse = {
+  email: string;
+  needsVerification: true;
+  resendIn: number;
+};
+
+export const register = async (data: Credentials): Promise<RegisterResponse> => {
+  const response = await api.post<RegisterResponse>('/auth/register', data);
   return response.data;
 };
 
 export const login = async (data: Credentials): Promise<AuthResponse> => {
   const response = await api.post<AuthResponse>('/auth/login', data);
+  return response.data;
+};
+
+export const verifyEmail = async (data: { email: string; code: string }): Promise<AuthResponse> => {
+  const response = await api.post<AuthResponse>('/auth/verify', data);
+  return response.data;
+};
+
+export const resendCode = async (email: string): Promise<{ resendIn: number }> => {
+  const response = await api.post<{ resendIn: number }>('/auth/resend', { email });
   return response.data;
 };
