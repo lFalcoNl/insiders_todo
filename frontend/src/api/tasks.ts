@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query';
 import { api } from './client';
 
 export const TITLE_MAX = 120;
@@ -47,4 +48,13 @@ export const updateTask = async (id: number, data: Partial<TaskInput>): Promise<
 
 export const deleteTask = async (id: number): Promise<void> => {
   await api.delete(`/tasks/${id}`);
+};
+
+export const syncTaskLists = (queryClient: QueryClient, id: number, task: Task | null) => {
+  for (const [key, list] of queryClient.getQueriesData<Task[]>({ queryKey: ['tasks'] })) {
+    if (!list) continue;
+    const rest = list.filter((item) => item.id !== id);
+    const fits = task && (!key[1] || key[1] === task.status);
+    queryClient.setQueryData(key, fits ? [...rest, task].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : rest);
+  }
 };
