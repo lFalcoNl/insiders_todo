@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { putTask } from '../api/taskCache';
 import { useAnimate } from 'motion/react';
 import { createTask, DESCRIPTION_MAX, TITLE_MAX } from '../api/tasks';
 import type { TaskStatus } from '../api/tasks';
@@ -21,7 +22,8 @@ function TaskForm() {
 
   const mutation = useMutation({
     mutationFn: createTask,
-    onSuccess: () => {
+    onSuccess: (created) => {
+      putTask(queryClient, created);
       setTitle('');
       setDescription('');
       setStatus('todo');
