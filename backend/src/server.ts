@@ -2,6 +2,7 @@ import 'dotenv/config';
 import app from './app';
 import { sequelize } from './config/db';
 import { DEMO_MAIL } from './common/mailer';
+import { startKeepAlive } from './common/keep-alive';
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -14,6 +15,7 @@ async function start() {
     }
     const server = app.listen(port, () => {
       console.log('Server is running on port', port);
+      startKeepAlive();
     });
     server.on('error', (error) => {
       console.error(error);
