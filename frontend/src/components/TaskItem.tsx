@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { DESCRIPTION_MAX, deleteTask, TITLE_MAX, updateTask } from '../api/tasks';
 import type { Task, TaskInput, TaskStatus } from '../api/tasks';
 import { getErrorMessage } from '../api/errors';
+import { putTask, removeTask, restoreTasks, snapshotTasks } from '../api/taskCache';
 import { contentPress, liquidSpring } from '../motion';
 import { ChevronDownIcon, PencilIcon } from './Icons';
 import DeleteMenu from './DeleteMenu';
@@ -59,15 +60,30 @@ function TaskItem({ task, ref }: TaskItemProps) {
 
   const updateMutation = useMutation({
     mutationFn: (data: Partial<TaskInput>) => updateTask(task.id, data),
-    onSuccess: () => {
+    onMutate: async (data) => {
+      if (!data.status) return undefined;
+      // a status change shows at once in every list; the snapshot undoes it if the request fails
+      await queryClient.cancelQueries({ queryKey: ['tasks'] });
+      const snapshot = snapshotTasks(queryClient);
+      putTask(queryClient, { ...task, status: data.status });
+      return snapshot;
+    },
+    onError: (_error, _data, snapshot) => {
+      if (snapshot) restoreTasks(queryClient, snapshot);
+    },
+    onSuccess: (updated) => {
       setIsEditing(false);
-      refreshTasks();
-    }
+      putTask(queryClient, updated);
+    },
+    onSettled: refreshTasks
   });
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteTask(task.id),
-    onSuccess: refreshTasks
+    onSuccess: () => {
+      removeTask(queryClient, task.id);
+      refreshTasks();
+    }
   });
 
   const handleSave = () => {
@@ -85,7 +101,7 @@ function TaskItem({ task, ref }: TaskItemProps) {
 
   const error = updateMutation.error ?? deleteMutation.error;
 
-  const status = (updateMutation.isPending && updateMutation.variables.status) || task.status;
+  const status = task.status;
   const changeStatus = (next: TaskStatus) => updateMutation.mutate({ status: next });
 
   return (
