@@ -18,6 +18,11 @@ export class User extends Model<
   declare id: CreationOptional<number>;
   declare email: string;
   declare passwordHash: string;
+  declare emailVerifiedAt: CreationOptional<Date | null>;
+  declare verificationCodeHash: CreationOptional<string | null>;
+  declare verificationExpiresAt: CreationOptional<Date | null>;
+  declare verificationSentAt: CreationOptional<Date | null>;
+  declare verificationAttempts: CreationOptional<number>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
 }
@@ -37,6 +42,27 @@ User.init(
       type: DataTypes.STRING,
       allowNull: false
     },
+    emailVerifiedAt: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    verificationCodeHash: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    verificationExpiresAt: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    verificationSentAt: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    verificationAttempts: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0
+    },
     createdAt: DataTypes.DATE,
     updatedAt: DataTypes.DATE
   },
@@ -45,11 +71,11 @@ User.init(
     tableName: 'users',
     underscored: true,
     defaultScope: {
-      attributes: { exclude: ['passwordHash'] }
+      attributes: { exclude: ['passwordHash', 'verificationCodeHash'] }
     },
     scopes: {
-      withPassword: {
-        attributes: { include: ['passwordHash'] }
+      withSecrets: {
+        attributes: { include: ['passwordHash', 'verificationCodeHash'] }
       }
     }
   }
@@ -98,4 +124,3 @@ Task.init(
 User.hasMany(Task, { foreignKey: 'userId', as: 'tasks', onDelete: 'CASCADE' });
 Task.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 
-// export default { User, Task };

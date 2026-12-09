@@ -4,6 +4,8 @@ import { HttpError } from '../common/error-handler';
 import { statusQuerySchema } from './task.schema';
 import type { CreateTaskInput, UpdateTaskInput } from './task.schema';
 
+const MAX_ID = 2147483647;
+
 const getUserId = (userId: number | undefined): number => {
   if (userId === undefined) {
     throw new HttpError(401, 'Unauthorized');
@@ -16,7 +18,7 @@ const findOwnTask = async (
   userId: number
 ) => {
   const id = Number(rawId);
-  if (!Number.isInteger(id)) {
+  if (!Number.isInteger(id) || id < 1 || id > MAX_ID) {
     throw new HttpError(404, 'Task not found');
   }
 

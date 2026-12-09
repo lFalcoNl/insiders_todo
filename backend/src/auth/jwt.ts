@@ -6,7 +6,7 @@ if (!secret) {
   throw new Error('JWT_SECRET is empty');
 }
 
-const JWT_SECRET: string = secret;
+export const JWT_SECRET: string = secret;
 
 type TokenPayload = { userId: number };
 
