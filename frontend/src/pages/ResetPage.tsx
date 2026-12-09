@@ -18,7 +18,8 @@ function ResetPage() {
   const location = useLocation();
   const [params] = useSearchParams();
   const email = params.get('email') ?? '';
-  const initialWait = (location.state as { resendIn?: number } | null)?.resendIn ?? 0;
+  const routeState = location.state as { resendIn?: number; demoCode?: string } | null;
+  const initialWait = routeState?.resendIn ?? 0;
 
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
@@ -26,6 +27,7 @@ function ResetPage() {
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(initialWait);
+  const [demoCode, setDemoCode] = useState(routeState?.demoCode ?? null);
   const [notice, setNotice] = useState<string | null>(null);
   const [scope, animate] = useAnimate();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -56,6 +58,7 @@ function ResetPage() {
     mutationFn: forgotPassword,
     onSuccess: (data) => {
       setSeconds(data.resendIn);
+      setDemoCode(data.demoCode ?? null);
       setNotice('A new code is on its way');
     }
   });
@@ -171,6 +174,7 @@ function ResetPage() {
 
         <FieldMessage id='reset-message' message={errorMessage} />
         <FieldMessage message={errorMessage ? null : notice} tone='success' />
+        <FieldMessage message={demoCode && `Demo mode: your code is ${demoCode}`} tone='info' />
 
         <button className='auth-form__button' type='submit' disabled={resetMutation.isPending}>
           {resetMutation.isPending && <span className='spinner' aria-hidden='true' />}

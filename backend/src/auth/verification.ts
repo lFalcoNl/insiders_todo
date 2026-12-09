@@ -66,7 +66,7 @@ export const secondsUntilResend = (user: User, purpose: CodePurpose): number => 
   return left > 0 ? Math.ceil(left / 1000) : 0;
 };
 
-export const issueCode = async (user: User, purpose: CodePurpose): Promise<void> => {
+export const issueCode = async (user: User, purpose: CodePurpose): Promise<string> => {
   const wait = secondsUntilResend(user, purpose);
 
   if (wait > 0) {
@@ -86,6 +86,8 @@ export const issueCode = async (user: User, purpose: CodePurpose): Promise<void>
       attempts: 0
     })
   );
+
+  return code;
 };
 
 export const checkCode = async (user: User, purpose: CodePurpose, code: string): Promise<void> => {

@@ -23,7 +23,7 @@ function LoginPage() {
 
       if (apiError.code === 'EMAIL_NOT_VERIFIED') {
         navigate(`/verify?email=${encodeURIComponent(variables.email)}`, {
-          state: { resendIn: apiError.resendIn ?? 0, fromLogin: true }
+          state: { resendIn: apiError.resendIn ?? 0, demoCode: apiError.demoCode, fromLogin: true }
         });
       }
     }

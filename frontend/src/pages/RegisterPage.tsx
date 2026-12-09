@@ -14,7 +14,7 @@ function RegisterPage() {
     mutationFn: register,
     onSuccess: (data) => {
       navigate(`/verify?email=${encodeURIComponent(data.email)}`, {
-        state: { resendIn: data.resendIn }
+        state: { resendIn: data.resendIn, demoCode: data.demoCode }
       });
     }
   });

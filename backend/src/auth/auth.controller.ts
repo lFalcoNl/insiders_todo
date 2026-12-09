@@ -11,6 +11,7 @@ import type {
   VerifyInput
 } from './auth.schema';
 import { signToken } from './jwt';
+import { DEMO_MAIL } from '../common/mailer';
 import {
   checkCode,
   clearCode,
@@ -22,6 +23,8 @@ import {
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
 
 const resendIn = RESEND_COOLDOWN_MS / 1000;
+
+const demo = (code: string | undefined) => (DEMO_MAIL && code ? { demoCode: code } : {});
 
 const authResponse = (user: User) => ({
   token: signToken(user.id),
@@ -45,9 +48,9 @@ export const register: RequestHandler = async (req, res) => {
     user = await User.create({ email, passwordHash });
   }
 
-  await issueCode(user, 'verify');
+  const code = await issueCode(user, 'verify');
 
-  res.status(201).json({ email: user.email, needsVerification: true, resendIn });
+  res.status(201).json({ email: user.email, needsVerification: true, resendIn, ...demo(code) });
 };
 
 export const verifyEmail: RequestHandler = async (req, res) => {
@@ -75,11 +78,12 @@ export const resendCode: RequestHandler = async (req, res) => {
 
   const user = await User.scope('withSecrets').findOne({ where: { email } });
 
+  let code: string | undefined;
   if (user && !user.emailVerifiedAt) {
-    await issueCode(user, 'verify');
+    code = await issueCode(user, 'verify');
   }
 
-  res.status(200).json({ resendIn });
+  res.status(200).json({ resendIn, ...demo(code) });
 };
 
 export const login: RequestHandler = async (req, res) => {
@@ -93,8 +97,9 @@ export const login: RequestHandler = async (req, res) => {
   }
 
   if (!user.emailVerifiedAt) {
+    let code: string | undefined;
     try {
-      await issueCode(user, 'verify');
+      code = await issueCode(user, 'verify');
     } catch (error) {
       if (!(error instanceof HttpError)) {
         throw error;
@@ -102,7 +107,8 @@ export const login: RequestHandler = async (req, res) => {
     }
 
     throw new HttpError(403, 'Verify your email to sign in', 'EMAIL_NOT_VERIFIED', {
-      resendIn: secondsUntilResend(user, 'verify')
+      resendIn: secondsUntilResend(user, 'verify'),
+      ...demo(code)
     });
   }
 
@@ -114,9 +120,10 @@ export const forgotPassword: RequestHandler = async (req, res) => {
 
   const user = await User.scope('withSecrets').findOne({ where: { email } });
 
+  let code: string | undefined;
   if (user) {
     try {
-      await issueCode(user, 'reset');
+      code = await issueCode(user, 'reset');
     } catch (error) {
       if (!(error instanceof HttpError) || error.code !== 'RESEND_COOLDOWN') {
         throw error;
@@ -124,7 +131,7 @@ export const forgotPassword: RequestHandler = async (req, res) => {
     }
   }
 
-  res.status(200).json({ resendIn });
+  res.status(200).json({ resendIn, ...demo(code) });
 };
 
 export const resetPassword: RequestHandler = async (req, res) => {

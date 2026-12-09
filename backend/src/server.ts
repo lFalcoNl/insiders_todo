@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import app from './app';
 import { sequelize } from './config/db';
+import { DEMO_MAIL } from './common/mailer';
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -8,6 +9,9 @@ async function start() {
   try {
     await sequelize.authenticate();
     console.log('DB connected');
+    if (DEMO_MAIL) {
+      console.warn('MAIL_DEMO=true: no emails are sent and codes are returned in API responses. Turn it off in production.');
+    }
     const server = app.listen(port, () => {
       console.log('Server is running on port', port);
     });

@@ -15,10 +15,12 @@ function VerifyPage() {
   const location = useLocation();
   const [params] = useSearchParams();
   const email = params.get('email') ?? '';
-  const initialWait = (location.state as { resendIn?: number } | null)?.resendIn ?? 0;
+  const routeState = location.state as { resendIn?: number; demoCode?: string } | null;
+  const initialWait = routeState?.resendIn ?? 0;
 
   const [code, setCode] = useState('');
   const [seconds, setSeconds] = useState(initialWait);
+  const [demoCode, setDemoCode] = useState(routeState?.demoCode ?? null);
   const [notice, setNotice] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
   const [scope, animate] = useAnimate();
@@ -40,6 +42,7 @@ function VerifyPage() {
     mutationFn: resendCode,
     onSuccess: (data) => {
       setSeconds(data.resendIn);
+      setDemoCode(data.demoCode ?? null);
       setNotice('A new code is on its way');
     },
     onError: (error) => {
@@ -154,6 +157,7 @@ function VerifyPage() {
 
             <FieldMessage id='code-message' message={errorMessage} />
             <FieldMessage message={errorMessage ? null : notice} tone='info' />
+            <FieldMessage message={demoCode && `Demo mode: your code is ${demoCode}`} tone='info' />
 
             <button
               className='verify__resend'

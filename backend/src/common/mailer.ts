@@ -2,6 +2,10 @@ import nodemailer from 'nodemailer';
 import { HttpError } from './error-handler';
 
 const host = process.env.SMTP_HOST;
+
+// Demo mode: no email is sent and the API returns the code to the client.
+// Only for demos and testing without access to an email service.
+export const DEMO_MAIL = process.env.MAIL_DEMO === 'true';
 const brevoKey = process.env.BREVO_API_KEY;
 
 const transporter = host
@@ -64,6 +68,11 @@ export const sendCodeEmail = async (
   code: string,
   purpose: CodePurpose
 ): Promise<void> => {
+  if (DEMO_MAIL) {
+    console.log(`[mail] Demo mode. ${SUBJECTS[purpose]} for ${to}: ${code}`);
+    return;
+  }
+
   if (!brevoKey && !transporter) {
     console.log(`[mail] Email is not configured. ${SUBJECTS[purpose]} for ${to}: ${code}`);
     return;

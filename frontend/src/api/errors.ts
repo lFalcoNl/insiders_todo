@@ -6,6 +6,7 @@ export type ApiError = {
   fieldErrors: Record<string, string>;
   retryAfter?: number;
   resendIn?: number;
+  demoCode?: string;
 };
 
 const FALLBACK = 'Something went wrong. Try again';
@@ -51,7 +52,8 @@ export const parseApiError = (error: unknown): ApiError => {
     code: typeof data?.code === 'string' ? data.code : undefined,
     fieldErrors,
     retryAfter: typeof data?.retryAfter === 'number' ? data.retryAfter : undefined,
-    resendIn: typeof data?.resendIn === 'number' ? data.resendIn : undefined
+    resendIn: typeof data?.resendIn === 'number' ? data.resendIn : undefined,
+    demoCode: typeof data?.demoCode === 'string' ? data.demoCode : undefined
   };
 };
 
