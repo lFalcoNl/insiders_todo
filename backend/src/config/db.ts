@@ -8,5 +8,9 @@ if (!dbURL) {
 }
 export const sequelize = new Sequelize(dbURL, {
   dialect: 'postgres',
-  logging: false
+  logging: false,
+  dialectOptions:
+    process.env.NODE_ENV === 'production'
+      ? { ssl: { require: true, rejectUnauthorized: false } }
+      : {}
 });
