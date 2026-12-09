@@ -120,10 +120,9 @@ export const forgotPassword: RequestHandler = async (req, res) => {
 
   const user = await User.scope('withSecrets').findOne({ where: { email } });
 
-  let code: string | undefined;
   if (user) {
     try {
-      code = await issueCode(user, 'reset');
+      await issueCode(user, 'reset');
     } catch (error) {
       if (!(error instanceof HttpError) || error.code !== 'RESEND_COOLDOWN') {
         throw error;
@@ -131,7 +130,7 @@ export const forgotPassword: RequestHandler = async (req, res) => {
     }
   }
 
-  res.status(200).json({ resendIn, ...demo(code) });
+  res.status(200).json({ resendIn });
 };
 
 export const resetPassword: RequestHandler = async (req, res) => {

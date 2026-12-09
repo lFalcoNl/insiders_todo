@@ -3,7 +3,7 @@ import { HttpError } from './error-handler';
 
 const host = process.env.SMTP_HOST;
 const brevoKey = process.env.BREVO_API_KEY;
-export const DEMO_MAIL = process.env.MAIL_DEMO !== 'false';
+export const DEMO_MAIL = process.env.MAIL_DEMO === 'true';
 
 const transporter = host
   ? nodemailer.createTransport({
