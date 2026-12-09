@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createTask, STATUS_LABELS, TASK_STATUSES } from '../api/tasks';
+import { createTask, DESCRIPTION_MAX, TITLE_MAX } from '../api/tasks';
 import type { TaskStatus } from '../api/tasks';
 import { getErrorMessage } from '../api/errors';
+import { PlusIcon } from './Icons';
+import StatusMenu from './StatusMenu';
 
 function TaskForm() {
   const queryClient = useQueryClient();
@@ -21,6 +23,13 @@ function TaskForm() {
     }
   });
 
+  const titleLeft = TITLE_MAX - title.length;
+  const descriptionLeft = DESCRIPTION_MAX - description.length;
+  const hint =
+    titleLeft <= 20 ? `${titleLeft} characters left in the title` :
+    descriptionLeft <= 100 ? `${descriptionLeft} characters left in the notes` :
+    null;
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     mutation.mutate({
@@ -34,35 +43,30 @@ function TaskForm() {
     <form className='task-form' onSubmit={handleSubmit}>
       <input
         className='task-form__input'
-        placeholder='Task title'
+        placeholder='New task'
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        maxLength={255}
+        maxLength={TITLE_MAX}
         required
       />
 
       <textarea
         className='task-form__textarea'
-        placeholder='Description (optional)'
+        placeholder='Add notes'
         value={description}
         onChange={(event) => setDescription(event.target.value)}
+        maxLength={DESCRIPTION_MAX}
       />
 
-      <select
-        className='task-form__select'
-        value={status}
-        onChange={(event) => setStatus(event.target.value as TaskStatus)}>
-        {TASK_STATUSES.map((item) => (
-          <option key={item} value={item}>
-            {STATUS_LABELS[item]}
-          </option>
-        ))}
-      </select>
+      <StatusMenu className='task-form__select' value={status} onChange={setStatus} />
+
+      {hint && !mutation.error && <p className='task-form__hint'>{hint}</p>}
 
       {mutation.error && <p className='task-form__error'>{getErrorMessage(mutation.error)}</p>}
 
-      <button className='task-form__button' type='submit' disabled={mutation.isPending}>
-        {mutation.isPending ? 'Adding...' : 'Add task'}
+      <button className='task-form__button' type='submit' disabled={mutation.isPending || !title.trim()}>
+        <PlusIcon />
+        {mutation.isPending ? 'Adding…' : 'Add task'}
       </button>
     </form>
   );
