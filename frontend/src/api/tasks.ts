@@ -1,5 +1,8 @@
 import { api } from './client';
 
+export const TITLE_MAX = 120;
+export const DESCRIPTION_MAX = 1000;
+
 export const TASK_STATUSES = ['todo', 'in_progress', 'done'] as const;
 
 export type TaskStatus = (typeof TASK_STATUSES)[number];

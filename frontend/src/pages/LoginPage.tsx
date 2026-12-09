@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../api/auth';
 import { getErrorMessage } from '../api/errors';
+import ThemeToggle from '../components/ThemeToggle';
 import AuthForm from '../components/AuthForm';
 
 function LoginPage() {
@@ -17,15 +18,20 @@ function LoginPage() {
 
   return (
     <div className='auth-page'>
+      <div className='auth-page__theme'>
+        <ThemeToggle />
+      </div>
       <AuthForm
-        title='Login'
-        submitText='Log in'
+        title='Welcome back'
+        subtitle='Sign in to see your tasks.'
+        submitText='Sign in'
         isPending={mutation.isPending}
         error={mutation.error ? getErrorMessage(mutation.error) : null}
         onSubmit={(email, password) => mutation.mutate({ email, password })}
       />
+
       <p className='auth-page__link'>
-        not registered? <Link to='/register'>Register</Link>
+        New here? <Link to='/register'>Create an account</Link>
       </p>
     </div>
   );

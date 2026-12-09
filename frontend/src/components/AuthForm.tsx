@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import Falcon from './Falcon';
+import TypeWriter from './TypeWriter';
 
 type AuthFormProps = {
   title: string;
+  subtitle: string;
   submitText: string;
   isPending: boolean;
   error: string | null;
@@ -11,6 +14,7 @@ type AuthFormProps = {
 
 function AuthForm({
   title,
+  subtitle,
   submitText,
   isPending,
   error,
@@ -18,6 +22,8 @@ function AuthForm({
 }: AuthFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [focused, setFocused] = useState<'email' | 'password' | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,15 +34,26 @@ function AuthForm({
     <form
       className='auth-form'
       onSubmit={handleSubmit}>
-      <h1 className='auth-form__title'>{title}</h1>
+      <Falcon mode={focused ?? 'idle'} progress={email.length} lookAt={titleRef} />
+      <h1 ref={titleRef} className='auth-form__title'>
+        <TypeWriter text={title} delay={300} />
+      </h1>
+      <p className='auth-form__subtitle'>
+        <TypeWriter text={subtitle} delay={300 + title.length * 45 + 150} speed={25} />
+      </p>
 
       <label className='auth-form__label'>
         Email
         <input
           className='auth-form__input'
           type='email'
+          placeholder='name@example.com'
+          autoComplete='email'
+          maxLength={254}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          onFocus={() => setFocused('email')}
+          onBlur={() => setFocused(null)}
           required
         />
       </label>
@@ -46,9 +63,13 @@ function AuthForm({
         <input
           className='auth-form__input'
           type='password'
+          placeholder='At least 8 characters'
           value={password}
           onChange={(event) => setPassword(event.target.value)}
+          onFocus={() => setFocused('password')}
+          onBlur={() => setFocused(null)}
           minLength={8}
+          maxLength={72}
           required
         />
       </label>
@@ -59,7 +80,7 @@ function AuthForm({
         className='auth-form__button'
         type='submit'
         disabled={isPending}>
-        {isPending ? 'Please wait...' : submitText}
+        {isPending ? 'Please wait…' : submitText}
       </button>
     </form>
   );
