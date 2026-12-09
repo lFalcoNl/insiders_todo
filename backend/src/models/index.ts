@@ -23,6 +23,10 @@ export class User extends Model<
   declare verificationExpiresAt: CreationOptional<Date | null>;
   declare verificationSentAt: CreationOptional<Date | null>;
   declare verificationAttempts: CreationOptional<number>;
+  declare resetCodeHash: CreationOptional<string | null>;
+  declare resetExpiresAt: CreationOptional<Date | null>;
+  declare resetSentAt: CreationOptional<Date | null>;
+  declare resetAttempts: CreationOptional<number>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
 }
@@ -63,6 +67,23 @@ User.init(
       allowNull: false,
       defaultValue: 0
     },
+    resetCodeHash: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    resetExpiresAt: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    resetSentAt: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    resetAttempts: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0
+    },
     createdAt: DataTypes.DATE,
     updatedAt: DataTypes.DATE
   },
@@ -71,11 +92,11 @@ User.init(
     tableName: 'users',
     underscored: true,
     defaultScope: {
-      attributes: { exclude: ['passwordHash', 'verificationCodeHash'] }
+      attributes: { exclude: ['passwordHash', 'verificationCodeHash', 'resetCodeHash'] }
     },
     scopes: {
       withSecrets: {
-        attributes: { include: ['passwordHash', 'verificationCodeHash'] }
+        attributes: { include: ['passwordHash', 'verificationCodeHash', 'resetCodeHash'] }
       }
     }
   }

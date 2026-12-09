@@ -4,7 +4,7 @@ import { AlertIcon } from './Icons';
 type FieldMessageProps = {
   id?: string;
   message: string | null | undefined;
-  tone?: 'error' | 'info';
+  tone?: 'error' | 'info' | 'success';
 };
 
 function FieldMessage({ id, message, tone = 'error' }: FieldMessageProps) {

@@ -1544,3 +1544,26 @@ a {
 .crash__button {
   min-width: 180px;
 }
+
+.auth-form__group > .auth-form__label:only-of-type {
+  border-radius: var(--radius-group);
+}
+
+.reset__password {
+  margin-top: 20px;
+}
+
+.field-message--success {
+  color: var(--green);
+}
+
+.auth-page > .field-message-slot {
+  width: 100%;
+  max-width: 400px;
+  margin: 0;
+  text-align: center;
+}
+
+.auth-page > .field-message-slot .field-message {
+  justify-content: center;
+}
