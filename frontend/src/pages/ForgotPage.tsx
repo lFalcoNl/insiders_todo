@@ -22,7 +22,7 @@ function ForgotPage() {
     mutationFn: forgotPassword,
     onSuccess: (data, variables) => {
       navigate(`/reset?email=${encodeURIComponent(variables)}`, {
-        state: { resendIn: data.resendIn }
+        state: { resendIn: data.resendIn, demoCode: data.demoCode }
       });
     }
   });
