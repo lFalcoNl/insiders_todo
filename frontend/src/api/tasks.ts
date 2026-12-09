@@ -1,0 +1,47 @@
+import { api } from './client';
+
+export const TASK_STATUSES = ['todo', 'in_progress', 'done'] as const;
+
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export const STATUS_LABELS: Record<TaskStatus, string> = {
+  todo: 'To do',
+  in_progress: 'In progress',
+  done: 'Done'
+};
+
+export type Task = {
+  id: number;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TaskInput = {
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+};
+
+export const getTasks = async (status?: TaskStatus): Promise<Task[]> => {
+  const response = await api.get<Task[]>('/tasks', {
+    params: status ? { status } : {}
+  });
+  return response.data;
+};
+
+export const createTask = async (data: TaskInput): Promise<Task> => {
+  const response = await api.post<Task>('/tasks', data);
+  return response.data;
+};
+
+export const updateTask = async (id: number, data: Partial<TaskInput>): Promise<Task> => {
+  const response = await api.patch<Task>(`/tasks/${id}`, data);
+  return response.data;
+};
+
+export const deleteTask = async (id: number): Promise<void> => {
+  await api.delete(`/tasks/${id}`);
+};

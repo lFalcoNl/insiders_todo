@@ -1,0 +1,34 @@
+import { useMutation } from '@tanstack/react-query';
+import { Link, useNavigate } from 'react-router-dom';
+import { register } from '../api/auth';
+import { getErrorMessage } from '../api/errors';
+import AuthForm from '../components/AuthForm';
+
+function RegisterPage() {
+  const navigate = useNavigate();
+
+  const mutation = useMutation({
+    mutationFn: register,
+    onSuccess: (data) => {
+      localStorage.setItem('token', data.token);
+      navigate('/');
+    }
+  });
+
+  return (
+    <div className='auth-page'>
+      <AuthForm
+        title='Register'
+        submitText='Register'
+        isPending={mutation.isPending}
+        error={mutation.error ? getErrorMessage(mutation.error) : null}
+        onSubmit={(email, password) => mutation.mutate({ email, password })}
+      />
+      <p className='auth-page__link'>
+        already registered? <Link to='/login'>Log in</Link>
+      </p>
+    </div>
+  );
+}
+
+export default RegisterPage;
