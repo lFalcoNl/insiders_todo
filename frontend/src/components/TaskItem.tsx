@@ -2,10 +2,9 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { motion } from 'motion/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { DESCRIPTION_MAX, deleteTask, TITLE_MAX, updateTask } from '../api/tasks';
+import { DESCRIPTION_MAX, deleteTask, syncTaskLists, TITLE_MAX, updateTask } from '../api/tasks';
 import type { Task, TaskInput, TaskStatus } from '../api/tasks';
 import { getErrorMessage } from '../api/errors';
-import { putTask, removeTask, restoreTasks, snapshotTasks } from '../api/taskCache';
 import { contentPress, liquidSpring } from '../motion';
 import { ChevronDownIcon, PencilIcon } from './Icons';
 import DeleteMenu from './DeleteMenu';
@@ -60,28 +59,17 @@ function TaskItem({ task, ref }: TaskItemProps) {
 
   const updateMutation = useMutation({
     mutationFn: (data: Partial<TaskInput>) => updateTask(task.id, data),
-    onMutate: async (data) => {
-      if (!data.status) return undefined;
-      // a status change shows at once in every list; the snapshot undoes it if the request fails
-      await queryClient.cancelQueries({ queryKey: ['tasks'] });
-      const snapshot = snapshotTasks(queryClient);
-      putTask(queryClient, { ...task, status: data.status });
-      return snapshot;
-    },
-    onError: (_error, _data, snapshot) => {
-      if (snapshot) restoreTasks(queryClient, snapshot);
-    },
     onSuccess: (updated) => {
       setIsEditing(false);
-      putTask(queryClient, updated);
-    },
-    onSettled: refreshTasks
+      syncTaskLists(queryClient, task.id, updated);
+      refreshTasks();
+    }
   });
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteTask(task.id),
     onSuccess: () => {
-      removeTask(queryClient, task.id);
+      syncTaskLists(queryClient, task.id, null);
       refreshTasks();
     }
   });
@@ -101,7 +89,7 @@ function TaskItem({ task, ref }: TaskItemProps) {
 
   const error = updateMutation.error ?? deleteMutation.error;
 
-  const status = task.status;
+  const status = (updateMutation.isPending && updateMutation.variables.status) || task.status;
   const changeStatus = (next: TaskStatus) => updateMutation.mutate({ status: next });
 
   return (

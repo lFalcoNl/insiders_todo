@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { putTask } from '../api/taskCache';
 import { useAnimate } from 'motion/react';
-import { createTask, DESCRIPTION_MAX, TITLE_MAX } from '../api/tasks';
+import { createTask, DESCRIPTION_MAX, syncTaskLists, TITLE_MAX } from '../api/tasks';
 import type { TaskStatus } from '../api/tasks';
 import { parseApiError } from '../api/errors';
 import { CheckIcon, PlusIcon } from './Icons';
@@ -22,8 +21,8 @@ function TaskForm() {
 
   const mutation = useMutation({
     mutationFn: createTask,
-    onSuccess: (created) => {
-      putTask(queryClient, created);
+    onSuccess: (task) => {
+      syncTaskLists(queryClient, task.id, task);
       setTitle('');
       setDescription('');
       setStatus('todo');
